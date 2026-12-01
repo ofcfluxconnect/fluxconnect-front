@@ -2,7 +2,7 @@
 // Os dados vem de compartilhado/paciente_dados.js.
 // Abrir com ?aba=pendentes ja mostra os exames marcados.
 
-var POR_PAGINA = 4;
+var POR_PAGINA = RecepcaoComp.POR_PAGINA; // 5 por pagina em todas as telas (compartilhado/recepcao_componentes.js)
 var e = Paciente.escapar;
 var icone = PacienteUI.icone;
 
@@ -57,10 +57,29 @@ function baixarLaudo(x) {
     "Exame: " + x.titulo,
     "Data: " + Paciente.dataLonga(x.data),
     "Local: " + x.local,
-    "Solicitante: " + (x.solicitante || "—"),
-    "",
-    "Este arquivo é apenas um exemplo. O laudo verdadeiro é emitido pelo laboratório."
-  ].join("\r\n");
+    "Solicitante: " + (x.solicitante || "—")
+  ];
+  if (x.laudo) {
+    // laudo liberado pelo bioquimico: sai com os resultados
+    texto = texto.concat([
+      "Material: " + x.laudo.material,
+      "Método: " + x.laudo.metodo,
+      "",
+      "RESULTADOS"
+    ], x.laudo.parametros.map(function (p) {
+      return "  " + p[0] + ": " + p[1] + (p[3] ? " (fora da referência)" : "") + "   | Referência: " + p[2];
+    }), [
+      "",
+      "Conclusão: " + x.laudo.conclusao,
+      "",
+      "Liberado por " + x.laudo.liberadoPor + (x.laudo.registro ? " — " + x.laudo.registro : ""),
+      "",
+      "Os resultados devem ser interpretados pelo médico que solicitou o exame."
+    ]);
+  } else {
+    texto = texto.concat(["", "Este arquivo é apenas um exemplo. O laudo verdadeiro é emitido pelo laboratório."]);
+  }
+  texto = texto.join("\r\n");
   var link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
   link.download = "laudo-" + semAcento(x.titulo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".txt";

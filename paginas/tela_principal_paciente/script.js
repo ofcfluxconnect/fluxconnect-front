@@ -3,6 +3,7 @@
 
 var e = Paciente.escapar;
 var icone = PacienteUI.icone;
+var paginaCompromissos = 1;
 
 function montarTopo() {
   var h = new Date().getHours();
@@ -101,7 +102,11 @@ function renderizar() {
 
   var hojeISO = Paciente.iso(Paciente.hoje());
   var amanhaISO = Paciente.iso(Paciente.somarDias(Paciente.hoje(), 1));
-  document.getElementById("listaProximos").innerHTML = compromissos.slice(0, 6).map(function (c) {
+  // os compromissos aparecem de 5 em 5
+  var pag = RecepcaoComp.paginar(compromissos, paginaCompromissos);
+  paginaCompromissos = pag.pagina;
+  RecepcaoComp.rodape("textoRodape", "paginacao", pag, "compromissos");
+  document.getElementById("listaProximos").innerHTML = pag.itens.map(function (c) {
     var dia = c.data === hojeISO ? "Hoje" : c.data === amanhaISO ? "Amanhã" : Paciente.formatarData(c.data).slice(0, 5);
     return "<li>" +
       '<span class="prox-hora">' + c.hora + '<span class="prox-dia">' + dia + "</span></span>" +
@@ -114,6 +119,10 @@ function renderizar() {
 document.addEventListener("DOMContentLoaded", function () {
   montarTopo();
   renderizar();
+  RecepcaoComp.aoPaginar("paginacao", function (pagina) {
+    paginaCompromissos = pagina;
+    renderizar();
+  });
   // botao "Cancelar consulta" do card: depois de cancelar, a tela e redesenhada
   PacienteUI.ligarAcoes(document.getElementById("cardConsulta"), renderizar);
 });
